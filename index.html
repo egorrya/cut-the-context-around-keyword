@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализатор кода вокруг ключевых слов</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 Анализатор кода вокруг ключевых слов</h1>
+            <p>Загрузите файл и найдите контекст вокруг нужных слов</p>
+        </header>
+
+        <main>
+            <!-- Секция загрузки файла -->
+            <div class="upload-section">
+                <h2>1. Загрузите файл</h2>
+                <div class="file-input-wrapper">
+                    <input type="file" id="fileInput" accept=".txt,.js,.py,.html,.css,.json,.md">
+                    <label for="fileInput" class="file-label">
+                        <span id="fileLabel">Выберите файл</span>
+                    </label>
+                </div>
+                <div class="file-info" id="fileInfo" style="display: none;">
+                    <span id="fileName"></span>
+                    <span id="fileSize"></span>
+                </div>
+            </div>
+
+            <!-- Секция настроек поиска -->
+            <div class="settings-section">
+                <h2>2. Настройки поиска</h2>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label for="keywords">Ключевые слова (через запятую):</label>
+                        <input type="text" id="keywords" placeholder="function, class, const">
+                    </div>
+                    <div class="setting-item">
+                        <label for="contextSize">Контекст (символов вокруг слова):</label>
+                        <input type="number" id="contextSize" value="100" min="10" max="1000">
+                    </div>
+                    <div class="setting-item">
+                        <label for="caseSensitive">
+                            <input type="checkbox" id="caseSensitive">
+                            Учитывать регистр
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label for="wholeWords">
+                            <input type="checkbox" id="wholeWords" checked>
+                            Только целые слова
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопка анализа -->
+            <div class="action-section">
+                <button id="analyzeBtn" class="analyze-btn" disabled>
+                    🔍 Анализировать
+                </button>
+            </div>
+
+            <!-- Секция результатов -->
+            <div class="results-section">
+                <div class="results-header">
+                    <h2>3. Результаты</h2>
+                    <div class="results-controls">
+                        <span id="resultsCount">Найдено совпадений: 0</span>
+                        <button id="copyBtn" class="copy-btn" style="display: none;">
+                            📋 Копировать
+                        </button>
+                    </div>
+                </div>
+                <textarea id="results" placeholder="Результаты анализа появятся здесь..." readonly></textarea>
+            </div>
+        </main>
+
+        <footer>
+            <p>Поддерживаемые форматы: .txt, .js, .py, .html, .css, .json, .md</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
