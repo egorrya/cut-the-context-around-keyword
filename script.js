@@ -1,9 +1,9 @@
 /**
- * Анализатор кода вокруг ключевых слов
- * Основная логика приложения для обработки файлов и поиска контекста
+ * Context Extractor - Cut Context Around Keywords
+ * Main application logic for file processing and context extraction
  */
 
-class CodeAnalyzer {
+class ContextExtractor {
 	constructor() {
 		this.fileContent = '';
 		this.currentFile = null;
@@ -12,7 +12,7 @@ class CodeAnalyzer {
 	}
 
 	/**
-	 * Инициализация элементов DOM
+	 * Initialize DOM elements
 	 */
 	initializeElements() {
 		this.elements = {
@@ -33,14 +33,14 @@ class CodeAnalyzer {
 	}
 
 	/**
-	 * Привязка событий к элементам
+	 * Bind events to elements
 	 */
 	bindEvents() {
 		this.elements.fileInput.addEventListener('change', (e) =>
 			this.handleFileSelect(e)
 		);
 		this.elements.analyzeBtn.addEventListener('click', () =>
-			this.analyzeCode()
+			this.extractContext()
 		);
 		this.elements.copyBtn.addEventListener('click', () => this.copyResults());
 		this.elements.keywords.addEventListener('input', () =>
@@ -49,8 +49,8 @@ class CodeAnalyzer {
 	}
 
 	/**
-	 * Обработка выбора файла
-	 * @param {Event} event - событие изменения input файла
+	 * Handle file selection
+	 * @param {Event} event - file input change event
 	 */
 	handleFileSelect(event) {
 		const file = event.target.files[0];
@@ -65,31 +65,31 @@ class CodeAnalyzer {
 	}
 
 	/**
-	 * Отображение информации о файле
-	 * @param {File} file - выбранный файл
+	 * Display file information
+	 * @param {File} file - selected file
 	 */
 	displayFileInfo(file) {
 		const sizeInKB = (file.size / 1024).toFixed(2);
 		this.elements.fileName.textContent = `📄 ${file.name}`;
 		this.elements.fileSize.textContent = `📏 ${sizeInKB} KB`;
 		this.elements.fileInfo.style.display = 'block';
-		this.elements.fileLabel.textContent = 'Файл выбран';
+		this.elements.fileLabel.textContent = 'File Selected';
 	}
 
 	/**
-	 * Сброс информации о файле
+	 * Reset file information
 	 */
 	resetFileInfo() {
 		this.elements.fileInfo.style.display = 'none';
-		this.elements.fileLabel.textContent = 'Выберите файл';
+		this.elements.fileLabel.textContent = 'Choose File';
 		this.currentFile = null;
 		this.fileContent = '';
 		this.validateInputs();
 	}
 
 	/**
-	 * Загрузка и чтение содержимого файла
-	 * @param {File} file - файл для чтения
+	 * Load and read file content
+	 * @param {File} file - file to read
 	 */
 	loadFile(file) {
 		const reader = new FileReader();
@@ -97,20 +97,20 @@ class CodeAnalyzer {
 		reader.onload = (e) => {
 			this.fileContent = e.target.result;
 			this.validateInputs();
-			this.showSuccessMessage('Файл успешно загружен!');
+			this.showSuccessMessage('File loaded successfully!');
 		};
 
 		reader.onerror = () => {
-			this.showErrorMessage('Ошибка при чтении файла');
+			this.showErrorMessage('Error reading file');
 			this.resetFileInfo();
 		};
 
-		// Читаем файл как текст с автоопределением кодировки
+		// Read file as text with UTF-8 encoding
 		reader.readAsText(file, 'UTF-8');
 	}
 
 	/**
-	 * Валидация входных данных
+	 * Validate input data
 	 */
 	validateInputs() {
 		const hasFile = this.fileContent.length > 0;
@@ -120,37 +120,35 @@ class CodeAnalyzer {
 	}
 
 	/**
-	 * Основная функция анализа кода
+	 * Main context extraction function
 	 */
-	analyzeCode() {
+	extractContext() {
 		if (!this.fileContent || !this.elements.keywords.value.trim()) {
-			this.showErrorMessage(
-				'Необходимо загрузить файл и указать ключевые слова'
-			);
+			this.showErrorMessage('Please upload a file and specify keywords');
 			return;
 		}
 
 		this.showLoadingState(true);
 
 		try {
-			// Получаем настройки поиска
+			// Get search settings
 			const settings = this.getSearchSettings();
 
-			// Выполняем поиск
+			// Perform search
 			const results = this.searchKeywords(this.fileContent, settings);
 
-			// Отображаем результаты
+			// Display results
 			this.displayResults(results, settings.keywords);
 		} catch (error) {
-			this.showErrorMessage(`Ошибка при анализе: ${error.message}`);
+			this.showErrorMessage(`Extraction error: ${error.message}`);
 		} finally {
 			this.showLoadingState(false);
 		}
 	}
 
 	/**
-	 * Получение настроек поиска
-	 * @returns {Object} объект с настройками поиска
+	 * Get search settings
+	 * @returns {Object} search settings object
 	 */
 	getSearchSettings() {
 		const keywordsText = this.elements.keywords.value.trim();
@@ -168,10 +166,10 @@ class CodeAnalyzer {
 	}
 
 	/**
-	 * Поиск ключевых слов в тексте
-	 * @param {string} content - содержимое файла
-	 * @param {Object} settings - настройки поиска
-	 * @returns {Array} массив найденных совпадений
+	 * Search keywords in text
+	 * @param {string} content - file content
+	 * @param {Object} settings - search settings
+	 * @returns {Array} array of found matches
 	 */
 	searchKeywords(content, settings) {
 		const allMatches = [];
@@ -181,25 +179,25 @@ class CodeAnalyzer {
 			allMatches.push(...matches);
 		});
 
-		// Сортируем по позиции в файле
+		// Sort by position in file
 		return allMatches.sort((a, b) => a.index - b.index);
 	}
 
 	/**
-	 * Поиск конкретного ключевого слова
-	 * @param {string} content - содержимое файла
-	 * @param {string} keyword - ключевое слово
-	 * @param {Object} settings - настройки поиска
-	 * @returns {Array} массив совпадений для данного слова
+	 * Search for a specific keyword
+	 * @param {string} content - file content
+	 * @param {string} keyword - keyword to search
+	 * @param {Object} settings - search settings
+	 * @returns {Array} array of matches for this keyword
 	 */
 	findKeywordMatches(content, keyword, settings) {
 		const matches = [];
 		let regexPattern = keyword;
 
-		// Экранируем специальные символы регулярных выражений
+		// Escape special regex characters
 		regexPattern = regexPattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-		// Добавляем границы слов если нужно
+		// Add word boundaries if needed
 		if (settings.wholeWords) {
 			regexPattern = `\\b${regexPattern}\\b`;
 		}
@@ -224,7 +222,7 @@ class CodeAnalyzer {
 				matchedText: match[0],
 			});
 
-			// Предотвращаем бесконечный цикл для нулевой длины совпадений
+			// Prevent infinite loop for zero-length matches
 			if (match.index === regex.lastIndex) {
 				regex.lastIndex++;
 			}
@@ -234,12 +232,12 @@ class CodeAnalyzer {
 	}
 
 	/**
-	 * Извлечение контекста вокруг найденного слова
-	 * @param {string} content - содержимое файла
-	 * @param {number} index - позиция найденного слова
-	 * @param {number} keywordLength - длина ключевого слова
-	 * @param {number} contextSize - размер контекста
-	 * @returns {Object} объект с контекстом
+	 * Extract context around found keyword
+	 * @param {string} content - file content
+	 * @param {number} index - position of found keyword
+	 * @param {number} keywordLength - keyword length
+	 * @param {number} contextSize - context size
+	 * @returns {Object} context object
 	 */
 	extractContext(content, index, keywordLength, contextSize) {
 		const start = Math.max(0, index - contextSize);
@@ -258,10 +256,10 @@ class CodeAnalyzer {
 	}
 
 	/**
-	 * Определение номера строки для заданной позиции
-	 * @param {string} content - содержимое файла
-	 * @param {number} index - позиция в файле
-	 * @returns {number} номер строки
+	 * Get line number for given position
+	 * @param {string} content - file content
+	 * @param {number} index - position in file
+	 * @returns {number} line number
 	 */
 	getLineNumber(content, index) {
 		const beforeIndex = content.substring(0, index);
@@ -269,95 +267,95 @@ class CodeAnalyzer {
 	}
 
 	/**
-	 * Отображение результатов поиска
-	 * @param {Array} matches - найденные совпадения
-	 * @param {Array} keywords - искомые ключевые слова
+	 * Display search results
+	 * @param {Array} matches - found matches
+	 * @param {Array} keywords - searched keywords
 	 */
 	displayResults(matches, keywords) {
 		if (matches.length === 0) {
-			this.elements.results.value = `Ключевые слова не найдены: ${keywords.join(
+			this.elements.results.value = `Keywords not found: ${keywords.join(
 				', '
 			)}`;
-			this.elements.resultsCount.textContent = 'Найдено совпадений: 0';
+			this.elements.resultsCount.textContent = 'Found matches: 0';
 			this.elements.copyBtn.style.display = 'none';
 			return;
 		}
 
-		let resultText = `=== РЕЗУЛЬТАТЫ АНАЛИЗА ===\n`;
-		resultText += `Файл: ${this.currentFile.name}\n`;
-		resultText += `Найдено совпадений: ${matches.length}\n`;
-		resultText += `Ключевые слова: ${keywords.join(', ')}\n`;
+		let resultText = `=== CONTEXT EXTRACTION RESULTS ===\n`;
+		resultText += `File: ${this.currentFile.name}\n`;
+		resultText += `Found matches: ${matches.length}\n`;
+		resultText += `Keywords: ${keywords.join(', ')}\n`;
 		resultText += `${'='.repeat(50)}\n\n`;
 
 		matches.forEach((match, index) => {
-			resultText += `${index + 1}. Ключевое слово: "${match.keyword}"\n`;
-			resultText += `   Строка: ${match.line}\n`;
-			resultText += `   Позиция: ${match.index}\n`;
-			resultText += `   Контекст:\n`;
+			resultText += `${index + 1}. Keyword: "${match.keyword}"\n`;
+			resultText += `   Line: ${match.line}\n`;
+			resultText += `   Position: ${match.index}\n`;
+			resultText += `   Context:\n`;
 			resultText += `   ${'-'.repeat(40)}\n`;
 			resultText += `   ${match.context.full}\n`;
 			resultText += `   ${'-'.repeat(40)}\n\n`;
 		});
 
 		this.elements.results.value = resultText;
-		this.elements.resultsCount.textContent = `Найдено совпадений: ${matches.length}`;
+		this.elements.resultsCount.textContent = `Found matches: ${matches.length}`;
 		this.elements.copyBtn.style.display = 'inline-block';
 	}
 
 	/**
-	 * Копирование результатов в буфер обмена
+	 * Copy results to clipboard
 	 */
 	async copyResults() {
 		try {
 			await navigator.clipboard.writeText(this.elements.results.value);
-			this.showSuccessMessage('Результаты скопированы в буфер обмена!');
+			this.showSuccessMessage('Results copied to clipboard!');
 		} catch (error) {
-			// Fallback для старых браузеров
+			// Fallback for older browsers
 			this.elements.results.select();
 			document.execCommand('copy');
-			this.showSuccessMessage('Результаты скопированы в буфер обмена!');
+			this.showSuccessMessage('Results copied to clipboard!');
 		}
 	}
 
 	/**
-	 * Отображение состояния загрузки
-	 * @param {boolean} isLoading - состояние загрузки
+	 * Show loading state
+	 * @param {boolean} isLoading - loading state
 	 */
 	showLoadingState(isLoading) {
 		if (isLoading) {
 			this.elements.analyzeBtn.classList.add('loading');
-			this.elements.analyzeBtn.textContent = 'Анализируем...';
+			this.elements.analyzeBtn.textContent = 'Extracting...';
 			this.elements.analyzeBtn.disabled = true;
 		} else {
 			this.elements.analyzeBtn.classList.remove('loading');
-			this.elements.analyzeBtn.textContent = '🔍 Анализировать';
+			this.elements.analyzeBtn.textContent = '✂️ Extract Context';
 			this.validateInputs();
 		}
 	}
 
 	/**
-	 * Показ сообщения об успехе
-	 * @param {string} message - текст сообщения
+	 * Show success message
+	 * @param {string} message - message text
 	 */
 	showSuccessMessage(message) {
 		this.showMessage(message, 'success');
 	}
 
 	/**
-	 * Показ сообщения об ошибке
-	 * @param {string} message - текст сообщения
+	 * Show error message
+	 * @param {string} message - message text
 	 */
 	showErrorMessage(message) {
 		this.showMessage(message, 'error');
 	}
 
 	/**
-	 * Универсальный метод показа сообщений
-	 * @param {string} message - текст сообщения
-	 * @param {string} type - тип сообщения (success/error)
+	 * Universal method for showing messages
+	 * @param {string} message - message text
+	 * @param {string} type - message type (success/error)
 	 */
 	showMessage(message, type) {
-		// Создаем временное уведомление
+		// Create temporary notification
 		const notification = document.createElement('div');
 		notification.textContent = message;
 		notification.style.cssText = `
@@ -375,7 +373,7 @@ class CodeAnalyzer {
 
 		document.body.appendChild(notification);
 
-		// Удаляем уведомление через 3 секунды
+		// Remove notification after 3 seconds
 		setTimeout(() => {
 			notification.style.animation = 'slideOut 0.3s ease-out';
 			setTimeout(() => {
@@ -387,13 +385,13 @@ class CodeAnalyzer {
 	}
 }
 
-// Инициализация приложения после загрузки DOM
+// Initialize application after DOM load
 document.addEventListener('DOMContentLoaded', () => {
-	new CodeAnalyzer();
-	console.log('🔍 Анализатор кода инициализирован');
+	new ContextExtractor();
+	console.log('✂️ Context Extractor initialized');
 });
 
-// Добавляем CSS для анимаций уведомлений
+// Add CSS for notification animations
 const style = document.createElement('style');
 style.textContent = `
     @keyframes slideIn {
